@@ -43,7 +43,7 @@ export default function ProviderPlanner() {
     const { data } = await supabase.from('bookings')
       .select(`id, group_id, direction, pickup_time, passengers, luggage, status,
                flight_number, customer_notes, final_price, currency, customer_phone, source,
-               manual_customer_name, manual_customer_phone,
+               manual_customer_name, manual_customer_phone, hotel_name,
                customer:users!customer_id(full_name, phone),
                driver:drivers(full_name, phone),
                vehicle:vehicles(make, model, seats),
@@ -186,17 +186,21 @@ export default function ProviderPlanner() {
 
               return (
                 <div key={b.id} style={card}>
-                  <div style={{display:'flex', gap:'12px', alignItems:'flex-start', flexWrap:'wrap'}}>
-                    <div style={{minWidth:'56px', flexShrink:0}}>
+                  {/* Time on the left, trip details on the right. No wrapping, so the
+                      details never drop underneath the time on a narrow phone. */}
+                  <div style={{display:'flex', gap:'10px', alignItems:'flex-start'}}>
+                    {/* Fixed width so the details line up on every card, whether the
+                        label underneath says ARRIVAL or the longer DEPARTURE. */}
+                    <div style={{width:'76px', flexShrink:0}}>
                       <div style={{fontSize:'17px', fontWeight:'600', color:'#f4b942', lineHeight:'1.1'}}>
                         {dt.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', timeZone:'UTC'})}
                       </div>
-                      <div style={{fontSize:'9px', letterSpacing:'0.08em', textTransform:'uppercase', color:'rgba(255,255,255,0.3)', marginTop:'2px'}}>
+                      <div style={{fontSize:'9px', letterSpacing:'0.05em', textTransform:'uppercase', color:'rgba(255,255,255,0.3)', marginTop:'2px', whiteSpace:'nowrap'}}>
                         {isArrival ? `🛬 ${t.arrival}` : `🛫 ${t.departure}`}
                       </div>
                     </div>
 
-                    <div style={{flex:1, minWidth:'190px'}}>
+                    <div style={{flex:1, minWidth:0}}>
                       <div style={{fontSize:'14px', fontWeight:'500', color:'#ffffff', marginBottom:'3px'}}>
                         {b.pickup?.name} → {b.dropoff?.name}
                       </div>
@@ -206,6 +210,13 @@ export default function ProviderPlanner() {
                         {b.flight_number ? ` · ✈\uFE0F ${b.flight_number}` : ''}
                         {b.group_id ? ` · ${t.partOfReturn}` : ''}
                       </div>
+                      {/* Copied onto the booking from its quote request by
+                          set_booking_hotel_name_trigger, same source as the bookings page. */}
+                      {b.hotel_name && (
+                        <div style={{fontSize:'13px', fontWeight:'500', color:'rgba(255,255,255,0.85)', marginTop:'4px'}}>
+                          🏨 {b.hotel_name}
+                        </div>
+                      )}
                       {custPhone && (
                         <div style={{display:'flex', alignItems:'center', gap:'10px', marginTop:'5px', flexWrap:'wrap'}}>
                           <a href={`tel:${custPhone}`} style={{fontSize:'14px', fontWeight:'700', color:'#ff4d4d', textDecoration:'none'}}>
@@ -221,19 +232,20 @@ export default function ProviderPlanner() {
                         <div style={{fontSize:'11px', color:'rgba(255,255,255,0.4)', fontStyle:'italic', marginTop:'4px'}}>"{b.customer_notes}"</div>
                       )}
                     </div>
+                  </div>
 
-                    <div style={{minWidth:'130px', textAlign:'right', flexShrink:0}}>
-                      <div style={{fontSize:'12px', color: b.driver ? 'rgba(255,255,255,0.7)' : '#f09595', fontWeight:'500'}}>
-                        {b.driver ? b.driver.full_name : t.noDriverAssigned}
-                      </div>
+                  {/* Footer row: driver (and vehicle) on the left, price on the right. */}
+                  <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', gap:'10px', marginTop:'10px', paddingTop:'8px', borderTop:'1px solid rgba(255,255,255,0.06)'}}>
+                    <div style={{minWidth:0, fontSize:'12px', lineHeight:'1.4'}}>
+                      <span style={{color: b.driver ? 'rgba(255,255,255,0.75)' : '#f09595', fontWeight:'500'}}>
+                        🚐 {b.driver ? b.driver.full_name : t.noDriverAssigned}
+                      </span>
                       {b.vehicle && (
-                        <div style={{fontSize:'11px', color:'rgba(255,255,255,0.35)', marginTop:'2px'}}>
-                          {b.vehicle.make} {b.vehicle.model}
-                        </div>
+                        <span style={{color:'rgba(255,255,255,0.35)'}}> · {b.vehicle.make} {b.vehicle.model}</span>
                       )}
-                      <div style={{fontSize:'13px', color:'#f4b942', fontWeight:'500', marginTop:'4px'}}>
-                        {sym(b.currency)} {b.final_price?.toFixed(2)}
-                      </div>
+                    </div>
+                    <div style={{fontSize:'14px', color:'#f4b942', fontWeight:'600', flexShrink:0, whiteSpace:'nowrap'}}>
+                      {sym(b.currency)} {b.final_price?.toFixed(2)}
                     </div>
                   </div>
                 </div>
