@@ -245,6 +245,11 @@ export default function ProviderBookings() {
               </div>
             </div>
             <div style={{padding:'12px 16px'}}>
+              {/* Hotel is copied onto the booking from its quote request by the
+                  set_booking_hotel_name_trigger (6 Dec 2026). The provider can no
+                  longer read the quote request once it is accepted, so it must
+                  come from the booking row itself. */}
+              {b.hotel_name&&<div style={{marginBottom:'8px'}}><div style={{fontSize:'11px', color:'rgba(255,255,255,0.35)', marginBottom:'2px'}}>{t.hotel}</div><div style={{fontSize:'13px', fontWeight:'500', color:'#ffffff'}}>🏨 {b.hotel_name}</div></div>}
               <div style={{marginBottom:'8px'}}><div style={{fontSize:'11px', color:'rgba(255,255,255,0.35)', marginBottom:'2px'}}>{t.customer}{isManual?` · ${t.logged}`:''}</div><div style={{fontSize:'13px', fontWeight:'500', color:'#ffffff'}}>{custName}</div>{custEmail&&<div style={{fontSize:'12px', color:'rgba(255,255,255,0.4)'}}>{custEmail}</div>}{custPhone&&<div style={{marginTop:'6px'}}><a href={`tel:${custPhone}`} style={{fontSize:'15px', fontWeight:'700', color:'#ff4d4d', textDecoration:'none', letterSpacing:'0.02em'}}>📞 {custPhone}</a></div>}</div>
               {b.vehicle&&<div style={{marginBottom:'8px'}}><div style={{fontSize:'11px', color:'rgba(255,255,255,0.35)', marginBottom:'2px'}}>{t.vehicle}</div><div style={{fontSize:'13px', color:'rgba(255,255,255,0.7)'}}>{b.vehicle.make} {b.vehicle.model} · {b.vehicle.seats} {t.seats}</div></div>}
               {b.driver&&<div style={{marginBottom:'8px'}}><div style={{fontSize:'11px', color:'rgba(255,255,255,0.35)', marginBottom:'2px'}}>{t.driver}</div><div style={{fontSize:'13px', color:'rgba(255,255,255,0.7)'}}>{b.driver.full_name}</div></div>}
