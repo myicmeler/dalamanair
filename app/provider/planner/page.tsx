@@ -202,7 +202,8 @@ export default function ProviderPlanner() {
                       </div>
                       <div style={{fontSize:'12px', color:'rgba(255,255,255,0.45)'}}>
                         {custName} · {b.passengers} {t.pax}
-                        {b.flight_number ? ` · ✈ ${b.flight_number}` : ''}
+                        {/* \uFE0F turns ✈ into the colour emoji instead of a grey text symbol */}
+                        {b.flight_number ? ` · ✈\uFE0F ${b.flight_number}` : ''}
                         {b.group_id ? ` · ${t.partOfReturn}` : ''}
                       </div>
                       {custPhone && (

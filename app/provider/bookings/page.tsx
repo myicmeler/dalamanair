@@ -239,7 +239,7 @@ export default function ProviderBookings() {
               <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:'8px'}}>
                 <div style={{fontSize:'12px', color:'rgba(255,255,255,0.4)'}}>
                   {/* timeZone:'UTC' on both — show the time exactly as entered, same on every device */}
-                  {dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'})} · {dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})} · {b.passengers} {t.pax}{b.flight_number&&` · ✈ ${b.flight_number}`}
+                  {dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'})} · {dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})} · {b.passengers} {t.pax}{b.flight_number&&` · ✈\uFE0F ${b.flight_number}`}
                 </div>
                 <span style={{fontSize:'16px', fontWeight:'500', color:'#f4b942'}}>{sym(b.currency)} {b.final_price?.toFixed(2)}</span>
               </div>
